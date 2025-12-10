@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lab Master - Hồ Sơ Thiết Bị Y Tế</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; }
+        .btn-touch { transition: transform 0.1s; }
+        .btn-touch:active { transform: scale(0.96); }
+        .glass-panel { background: white; border-radius: 24px; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1); }
+        /* Tối ưu hiệu ứng loading */
+        .loader { 
+            border: 4px solid #f3f3f3; 
+            border-top: 4px solid #00695c; 
+            border-radius: 50%; 
+            width: 40px; 
+            height: 40px; 
+            animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="main-content" class="min-h-screen flex flex-col items-center justify-center p-4">
+
+        <div id="loading" class="flex flex-col items-center text-center">
+            <div class="loader mb-4"></div>
+            <p class="text-slate-500 font-medium">Đang kiểm tra mã QR...</p>
+        </div>
+        
+        <div id="error-message" class="hidden glass-panel p-8 max-w-sm w-full text-center">
+            <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-3"></i>
+            <h3 class="font-bold text-lg text-slate-700">LỖI: KHÔNG TÌM THẤY THIẾT BỊ</h3>
+            <p class="text-sm text-slate-500 mt-2">Vui lòng đảm bảo mã QR bạn quét là chính xác, hoặc có lỗi kết nối mạng.</p>
+            <button onclick="goHome()" class="mt-4 text-teal-600 font-bold hover:text-teal-800 transition">
+                <i class="fas fa-list mr-1"></i> Quay lại danh sách máy
+            </button>
+        </div>
+
+
+        <div id="home-screen" class="hidden w-full max-w-md">
+            <div class="text-center mb-6 mt-4">
+                <h1 class="text-teal-700 font-bold text-lg uppercase">Khoa Xét Nghiệm</h1>
+                <p class="text-sm text-slate-500">BV Y Dược Cổ Truyền Tây Ninh</p>
+            </div>
+            
+            <div class="glass-panel p-6">
+                <h2 class="font-bold text-xl mb-4 text-slate-700">Chọn thiết bị làm việc (Chế độ Manual)</h2>
+                <div id="device-list" class="space-y-3">
+                    <div class="text-center text-slate-400 p-4">Đang tải danh sách...</div>
+                </div>
+            </div>
+            <div class="text-center text-xs text-slate-400 mt-4">Hệ thống Quản lý Thiết bị v12.4</div>
+        </div>
+        
+        <div id="dashboard" class="hidden w-full max-w-md">
+             <div class="bg-teal-700 text-white p-6 pt-10 rounded-b-[30px] shadow-lg relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-microscope text-8xl"></i></div>
+                <div class="relative z-10">
+                    <span id="d-id" class="bg-teal-600 px-2 py-1 rounded text-xs font-bold tracking-wider opacity-90">ID: ---</span>
+                    <h1 id="d-name" class="text-2xl font-bold mt-2 leading-tight"></h1>
+                    <p id="d-model" class="text-teal-100 text-sm mt-1">---</p>
+                    <div class="mt-3 flex items-center space-x-2">
+                        <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+                        <span id="d-status" class="text-xs font-medium text-teal-50"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 -mt-2 grid grid-cols-2 gap-4">
+                
+                <a id="btn-log" href="#" target="_blank" class="btn-touch col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xl"><i class="fas fa-pen-to-square"></i></div>
+                        <div><h3 class="font-bold text-slate-700">Ghi Nhật Ký Sử Dụng</h3><p class="text-xs text-slate-400">Cập nhật hàng ngày (Form bảo mật)</p></div>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-300"></i>
+                </a>
+
+                <a id="btn-sop" href="#" target="_blank" class="btn-touch bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center space-y-2">
+                    <i class="fas fa-book-medical text-3xl text-blue-500"></i>
+                    <span class="font-bold text-sm text-slate-600">Quy Trình Chuẩn (SOP)</span>
+                </a>
+
+                <a id="btn-drive" href="#" target="_blank" class="btn-touch bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center space-y-2">
+                    <i class="fas fa-folder-open text-3xl text-yellow-500"></i>
+                    <span class="font-bold text-sm text-slate-600">Hồ Sơ Thiết Bị</span>
+                </a>
+
+                <a id="btn-err" href="#" target="_blank" class="btn-touch col-span-2 bg-red-50 p-4 rounded-2xl border border-red-100 flex items-center justify-center text-red-600 font-bold space-x-2">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span>BÁO CÁO SỰ CỐ KHẨN CẤP</span>
+                </a>
+
+            </div>
+
+            <div class="text-center px-6">
+                <button onclick="goHome()" class="text-sm text-slate-400 hover:text-teal-600 py-4">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách thiết bị
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===============================================
+        // DÁN LINK GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY
+        const API_URL = "https://script.google.com/macros/s/AKfycbz.../exec"; 
+        // ===============================================
+        
+        // Hằng số cho các màn hình
+        const SCREEN_LOAD = 'loading';
+        const SCREEN_HOME = 'home-screen';
+        const SCREEN_DASHBOARD = 'dashboard';
+        const SCREEN_ERROR = 'error-message';
+
+        /**
+         * Hàm hiển thị màn hình mong muốn, ẩn các màn hình còn lại
+         * @param {string} id - ID của màn hình muốn hiển thị
+         */
+        function showScreen(id) {
+            // Danh sách các ID màn hình
+            const screens = [SCREEN_LOAD, SCREEN_HOME, SCREEN_DASHBOARD, SCREEN_ERROR];
+            screens.forEach(screenId => {
+                const element = document.getElementById(screenId);
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+            
+            // Hiển thị màn hình được chọn
+            const elementToShow = document.getElementById(id);
+            if (elementToShow) {
+                elementToShow.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Hàm chính khởi chạy ứng dụng (Kiểm tra QR hay mở trực tiếp)
+         */
+        window.onload = function() {
+            showScreen(SCREEN_LOAD); // Bắt đầu bằng màn hình Loading
+            
+            const params = new URLSearchParams(window.location.search);
+            const deviceId = params.get('id');
+
+            if (deviceId) {
+                // Nếu có ID (quét QR) -> Tải dữ liệu máy
+                loadDeviceDetail(deviceId);
+            } else {
+                // Nếu không có ID -> Tải danh sách máy để chọn (chế độ Manual)
+                loadAllDevices();
+            }
+        };
+
+        /**
+         * Tải chi tiết một thiết bị
+         */
+        async function loadDeviceDetail(id) {
+            try {
+                const res = await fetch(`${API_URL}?action=getDeviceInfo&id=${id}`);
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    const d = json.data;
+                    const f = json.forms;
+                    
+                    // Cập nhật nội dung
+                    document.getElementById('d-id').textContent = d.id;
+                    document.getElementById('d-name').textContent = d.name;
+                    document.getElementById('d-model').textContent = `${d.model} | ${d.loc}`;
+                    document.getElementById('d-status').textContent = d.status;
+
+                    // Cập nhật Link Nút
+                    document.getElementById('btn-sop').href = d.sopLink;
+                    document.getElementById('btn-drive').href = d.driveLink;
+
+                    // Tạo Link Pre-fill Google Form (Bảo mật)
+                    const preLog = `${f.logForm}?entry.${f.entries.LogIdEntry}=${encodeURIComponent(d.id)}&entry.${f.entries.LogNameEntry}=${encodeURIComponent(d.name)}`;
+                    const preErr = `${f.errForm}?entry.${f.entries.ErrIdEntry}=${encodeURIComponent(d.id)}&entry.${f.entries.ErrNameEntry}=${encodeURIComponent(d.name)}`;
+
+                    document.getElementById('btn-log').href = preLog;
+                    document.getElementById('btn-err').href = preErr;
+                    
+                    showScreen(SCREEN_DASHBOARD);
+                } else {
+                    // Xử lý lỗi: Không tìm thấy ID
+                    showScreen(SCREEN_ERROR);
+                }
+            } catch (e) {
+                // Xử lý lỗi: Lỗi kết nối mạng/API
+                console.error("Lỗi kết nối API:", e);
+                showScreen(SCREEN_ERROR);
+            }
+        }
+
+        /**
+         * Tải danh sách tất cả thiết bị (Chế độ Manual)
+         */
+        async function loadAllDevices() {
+            try {
+                const res = await fetch(`${API_URL}?action=getAllDevices`);
+                const json = await res.json();
+                
+                const listContainer = document.getElementById('device-list');
+                listContainer.innerHTML = ''; // Xóa placeholder
+
+                if (json.status === 'success' && json.data.length > 0) {
+                     json.data.forEach(device => {
+                        const item = document.createElement('div');
+                        item.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between cursor-pointer hover:bg-teal-50 transition btn-touch';
+                        item.onclick = () => {
+                            showScreen(SCREEN_LOAD);
+                            loadDeviceDetail(device.id); // Load máy được chọn
+                        };
+                        item.innerHTML = `
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block">${device.id}</span>
+                                <span class="font-bold text-slate-700">${device.name}</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-slate-300"></i>
+                        `;
+                        listContainer.appendChild(item);
+                    });
+                } else {
+                    listContainer.innerHTML = '<div class="text-center text-red-500 font-medium">Không có thiết bị nào trong danh sách.</div>';
+                }
+
+                showScreen(SCREEN_HOME);
+            } catch (e) {
+                console.error("Lỗi tải danh sách thiết bị:", e);
+                // Nếu tải danh sách cũng lỗi, chuyển sang màn hình lỗi
+                showScreen(SCREEN_ERROR); 
+            }
+        }
+
+        /**
+         * Chức năng quay về trang chủ (Danh sách máy)
+         */
+        function goHome() {
+            showScreen(SCREEN_LOAD);
+            // Xóa tham số ID trên URL để trở về trạng thái chưa quét
+            window.history.pushState({}, document.title, window.location.pathname);
+            loadAllDevices();
+        }
+    </script>
+</body>
+</html>
